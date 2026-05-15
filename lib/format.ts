@@ -61,3 +61,10 @@ export function relativeDay(iso: string) {
   if (d > 0) return `In ${d} days`;
   return `${-d} days ago`;
 }
+
+/** Seconds → "m:ss" (e.g. 142 → "2:22"). */
+export function fmtDuration(totalSeconds: number) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}:${s.toString().padStart(2, "0")}`;
+}

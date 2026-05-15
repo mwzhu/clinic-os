@@ -10,57 +10,133 @@ import {
   Boxes,
   Calendar,
   BarChart3,
-  Settings,
   ShieldCheck,
-  MessageSquare,
   Activity,
-  Inbox,
   ChevronDown,
+  Headset,
+  NotebookPen,
+  BadgeCheck,
+  Inbox,
+  ListChecks,
+  ClipboardCheck,
+  UserPlus,
+  Megaphone,
+  Workflow,
+  Star,
+  CreditCard,
 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { clinic, users, dashboardMetrics } from "@/lib/mock-data";
-import { refillRequests, sideEffectCheckIns, messageThreads } from "@/lib/mock-data";
+import { refillRequests, sideEffectCheckIns } from "@/lib/mock-data";
+import { conversations } from "@/lib/mock-comms";
+import { approvalItems } from "@/lib/mock-ai";
+import { reviews } from "@/lib/mock-marketing";
+import { tasks } from "@/lib/mock-ops";
 
 const me = users[0]; // current user is the owner
 
-const primaryNav = [
-  { href: "/cockpit", label: "Protocol Cockpit", icon: LayoutGrid },
-  { href: "/patients", label: "Patients", icon: Users },
-  {
-    href: "/queue/refills",
-    label: "Refill Queue",
-    icon: ClipboardList,
-    badge: () => refillRequests.filter((r) => r.status === "pending" || r.status === "info_needed").length,
-  },
-  {
-    href: "/queue/messages",
-    label: "Messages",
-    icon: MessageSquare,
-    badge: () => messageThreads.filter((m) => m.unread).length,
-  },
-  {
-    href: "/queue/side-effects",
-    label: "Side-Effect Flags",
-    icon: Activity,
-    badge: () => sideEffectCheckIns.filter((s) => s.flaggedForReview).length,
-  },
-  { href: "/schedule", label: "Schedule", icon: Calendar },
-  { href: "/orders", label: "Orders & Pharmacy", icon: Pill },
-  { href: "/inventory", label: "Inventory", icon: Boxes },
-];
+type NavItem = {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: () => number;
+  tone?: "default" | "alert";
+};
 
-const ownerNav = [
-  { href: "/dashboard", label: "Owner Dashboard", icon: BarChart3 },
-  { href: "/admin/audit", label: "Audit Log", icon: ShieldCheck },
+type NavGroup = { label: string; items: NavItem[] };
+
+const navGroups: NavGroup[] = [
+  {
+    label: "AI",
+    items: [
+      { href: "/ai/front-desk", label: "AI Front Desk", icon: Headset },
+      { href: "/ai/scribe", label: "AI Scribe", icon: NotebookPen },
+      {
+        href: "/ai/approvals",
+        label: "Approvals",
+        icon: BadgeCheck,
+        badge: () => approvalItems.length,
+        tone: "alert",
+      },
+    ],
+  },
+  {
+    label: "Communications",
+    items: [
+      {
+        href: "/inbox",
+        label: "Inbox",
+        icon: Inbox,
+        badge: () => conversations.filter((c) => c.unread).length,
+      },
+    ],
+  },
+  {
+    label: "Clinical",
+    items: [
+      { href: "/cockpit", label: "Protocol Cockpit", icon: LayoutGrid },
+      { href: "/patients", label: "Patients", icon: Users },
+      { href: "/schedule", label: "Schedule", icon: Calendar },
+      {
+        href: "/tasks",
+        label: "Tasks",
+        icon: ListChecks,
+        badge: () => tasks.filter((t) => t.status !== "done").length,
+      },
+      { href: "/orders", label: "Orders & Pharmacy", icon: Pill },
+      { href: "/inventory", label: "Inventory", icon: Boxes },
+      { href: "/gfe", label: "Good Faith Exams", icon: ClipboardCheck },
+      {
+        href: "/queue/refills",
+        label: "Refill Queue",
+        icon: ClipboardList,
+        badge: () =>
+          refillRequests.filter(
+            (r) => r.status === "pending" || r.status === "info_needed"
+          ).length,
+      },
+      {
+        href: "/queue/side-effects",
+        label: "Side-Effect Flags",
+        icon: Activity,
+        badge: () => sideEffectCheckIns.filter((s) => s.flaggedForReview).length,
+        tone: "alert",
+      },
+    ],
+  },
+  {
+    label: "Growth",
+    items: [
+      { href: "/leads", label: "Leads", icon: UserPlus },
+      { href: "/campaigns", label: "Campaigns", icon: Megaphone },
+      { href: "/automations", label: "Automations", icon: Workflow },
+      {
+        href: "/reviews",
+        label: "Reviews",
+        icon: Star,
+        badge: () => reviews.filter((r) => !r.responded).length,
+      },
+      { href: "/revenue", label: "Revenue & POS", icon: CreditCard },
+    ],
+  },
+  {
+    label: "Business",
+    items: [
+      { href: "/dashboard", label: "Owner Dashboard", icon: BarChart3 },
+      { href: "/admin/audit", label: "Audit Log", icon: ShieldCheck },
+    ],
+  },
 ];
 
 const settingsNav = [
   { href: "/settings/clinic", label: "Clinic" },
   { href: "/settings/users", label: "Users & Roles" },
+  { href: "/settings/agents", label: "AI Agents" },
+  { href: "/settings/channels", label: "Channels" },
   { href: "/settings/protocols", label: "Protocols" },
+  { href: "/settings/services", label: "Service Catalog" },
   { href: "/settings/consents", label: "Consents" },
   { href: "/settings/intake-forms", label: "Intake Forms" },
   { href: "/settings/appointment-types", label: "Appointment Types" },
@@ -87,68 +163,52 @@ export function Sidebar() {
 
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-1">
-        <SectionLabel>Workflow</SectionLabel>
-        <ul className="mt-1 space-y-0.5">
-          {primaryNav.map((item) => {
-            const Icon = item.icon;
-            const active = pathname.startsWith(item.href);
-            const badge = item.badge ? item.badge() : null;
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors",
-                    active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                      : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
-                  )}
-                >
-                  <Icon className={cn("size-4 shrink-0", active ? "" : "opacity-70")} />
-                  <span className="flex-1 truncate">{item.label}</span>
-                  {badge ? (
-                    <span
+        {navGroups.map((group, gi) => (
+          <div key={group.label}>
+            <SectionLabel className={gi === 0 ? undefined : "mt-5"}>
+              {group.label}
+            </SectionLabel>
+            <ul className="mt-1 space-y-0.5">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const active = pathname.startsWith(item.href);
+                const badge = item.badge ? item.badge() : null;
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
                       className={cn(
-                        "inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10.5px] font-medium tabular-nums",
+                        "group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors",
                         active
-                          ? "bg-primary/15 text-primary"
-                          : "bg-foreground/8 text-muted-foreground"
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                          : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
                       )}
                     >
-                      {badge}
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                      <Icon className={cn("size-4 shrink-0", active ? "" : "opacity-70")} />
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {badge ? (
+                        <span
+                          className={cn(
+                            "inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-full px-1.5 text-[10.5px] font-medium tabular-nums",
+                            item.tone === "alert"
+                              ? "bg-rose-100 text-rose-700"
+                              : active
+                                ? "bg-primary/15 text-primary"
+                                : "bg-foreground/8 text-muted-foreground"
+                          )}
+                        >
+                          {badge}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
 
-        <SectionLabel className="mt-6">Business</SectionLabel>
-        <ul className="mt-1 space-y-0.5">
-          {ownerNav.map((item) => {
-            const Icon = item.icon;
-            const active = pathname.startsWith(item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className={cn(
-                    "group flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] transition-colors",
-                    active
-                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
-                      : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
-                  )}
-                >
-                  <Icon className={cn("size-4 shrink-0", active ? "" : "opacity-70")} />
-                  <span className="flex-1 truncate">{item.label}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-
-        <SectionLabel className="mt-6">Settings</SectionLabel>
+        <SectionLabel className="mt-5">Settings</SectionLabel>
         <ul className="mt-1 space-y-0.5">
           {settingsNav.map((item) => {
             const active = pathname === item.href;
@@ -198,7 +258,12 @@ function SectionLabel({
   className?: string;
 }) {
   return (
-    <div className={cn("px-2.5 text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground/80", className)}>
+    <div
+      className={cn(
+        "px-2.5 text-[10.5px] font-medium uppercase tracking-wider text-muted-foreground/80",
+        className
+      )}
+    >
       {children}
     </div>
   );
@@ -228,7 +293,7 @@ function ClinicSwitcher() {
 export function InboxLink() {
   return (
     <Link
-      href="/queue/refills"
+      href="/inbox"
       className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[12.5px] text-muted-foreground hover:bg-muted hover:text-foreground"
     >
       <Inbox className="size-3.5" />

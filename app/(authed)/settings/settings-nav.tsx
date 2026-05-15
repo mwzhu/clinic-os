@@ -12,13 +12,19 @@ import {
   FlaskConical,
   Package,
   CreditCard,
+  Bot,
+  MessageSquare,
+  Tag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const links = [
   { href: "/settings/clinic", label: "Clinic", icon: Building2 },
   { href: "/settings/users", label: "Users & Roles", icon: Users },
+  { href: "/settings/agents", label: "AI Agents", icon: Bot },
+  { href: "/settings/channels", label: "Channels", icon: MessageSquare },
   { href: "/settings/protocols", label: "Protocols", icon: Pill },
+  { href: "/settings/services", label: "Service Catalog", icon: Tag },
   { href: "/settings/consents", label: "Consents", icon: FileCheck2 },
   { href: "/settings/intake-forms", label: "Intake Forms", icon: FileText },
   { href: "/settings/appointment-types", label: "Appointment Types", icon: Calendar },

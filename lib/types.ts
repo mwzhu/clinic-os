@@ -341,3 +341,324 @@ export interface Program {
   activeSubscriptions: number;
   mrr: number;
 }
+
+// ─────────────────────────────────────────────────────────────
+// AI-native pillars — Communications, AI, Marketing & Revenue
+// (prototype types; mirror AI_NATIVE_TECH_SPEC.md §3)
+// ─────────────────────────────────────────────────────────────
+
+export type Channel =
+  | "sms"
+  | "voice"
+  | "email"
+  | "web_chat"
+  | "instagram"
+  | "facebook"
+  | "lead_form";
+
+export type ConsentState = "opted_in" | "opted_out" | "unknown";
+
+export type ConversationStatus = "open" | "snoozed" | "closed";
+
+export interface ConversationMessage {
+  id: string;
+  channel: Channel;
+  direction: "inbound" | "outbound";
+  senderKind: "patient" | "lead" | "staff" | "ai_agent";
+  senderName: string;
+  body: string;
+  sentAt: string;
+  attachments?: { name: string; kind: "image" | "pdf" }[];
+  callId?: string; // when the message is a call-summary card
+}
+
+export interface Conversation {
+  id: string;
+  subject: string;
+  primaryChannel: Channel;
+  contactName: string;
+  contactKind: "lead" | "patient";
+  contactAvatarColor: string;
+  patientId?: string;
+  leadId?: string;
+  assignedUserId?: string;
+  status: ConversationStatus;
+  unread: boolean;
+  lastMessageAt: string;
+  preview: string;
+  messages: ConversationMessage[];
+  consent: Record<"sms" | "email" | "voice", ConsentState>;
+}
+
+export interface ChannelAccount {
+  id: string;
+  kind: Channel;
+  label: string;
+  identifier: string;
+  status: "connected" | "action_needed" | "not_connected";
+  volume30d: number;
+}
+
+// ── AI ───────────────────────────────────────────────────────
+
+export type CallDirection = "inbound" | "outbound";
+
+export type CallDisposition =
+  | "completed"
+  | "missed"
+  | "voicemail"
+  | "transferred"
+  | "failed";
+
+export interface CallTranscriptSegment {
+  speaker: "ai" | "caller" | "staff";
+  text: string;
+  atSecond: number;
+  toolCall?: string;
+}
+
+export interface Call {
+  id: string;
+  direction: CallDirection;
+  callerName: string;
+  callerNumber: string;
+  startedAt: string;
+  durationSeconds: number;
+  disposition: CallDisposition;
+  handledBy: "ai_agent" | "staff";
+  outcome: string;
+  summary: string;
+  transcript: CallTranscriptSegment[];
+  leadId?: string;
+  patientId?: string;
+}
+
+export type AiAgentKind =
+  | "front_desk"
+  | "scribe"
+  | "inbox_copilot"
+  | "lead_nurture";
+
+export interface AiAgentTool {
+  name: string;
+  classification: "autonomous" | "requires_approval";
+  enabled: boolean;
+}
+
+export interface AiAgent {
+  id: string;
+  kind: AiAgentKind;
+  name: string;
+  description: string;
+  enabled: boolean;
+  model: string;
+  voice?: string;
+  hours: string;
+  escalationRule: string;
+  faqCount: number;
+  tools: AiAgentTool[];
+  stats: { label: string; value: string }[];
+}
+
+export interface AiAction {
+  id: string;
+  agentId: string;
+  agentName: string;
+  tool: string;
+  summary: string;
+  status: "executed" | "queued_for_approval" | "rejected";
+  at: string;
+}
+
+export type ApprovalKind =
+  | "scribe_note"
+  | "inventory_deduction"
+  | "task_proposal"
+  | "outbound_message"
+  | "charge_proposal";
+
+export interface ApprovalItem {
+  id: string;
+  kind: ApprovalKind;
+  title: string;
+  detail: string;
+  patientName?: string;
+  proposedByAgentName: string;
+  createdAt: string;
+  payload: { label: string; value: string }[];
+}
+
+export type ScribeStatus =
+  | "recording"
+  | "transcribing"
+  | "draft_ready"
+  | "signed";
+
+export interface ScribeRecording {
+  id: string;
+  patientId: string;
+  visitType: string;
+  recordedAt: string;
+  durationSeconds: number;
+  status: ScribeStatus;
+  providerUserId: string;
+}
+
+export interface ScribeDraft {
+  recordingId: string;
+  soap: {
+    section: "Subjective" | "Objective" | "Assessment" | "Plan";
+    body: string;
+  }[];
+  transcript: { speaker: string; text: string }[];
+}
+
+// ── Marketing & CRM ──────────────────────────────────────────
+
+export type LeadSource =
+  | "web_form"
+  | "google"
+  | "instagram"
+  | "facebook"
+  | "referral"
+  | "call"
+  | "walk_in";
+
+export type LeadStage =
+  | "new"
+  | "contacted"
+  | "consult_booked"
+  | "consult_completed"
+  | "won"
+  | "lost";
+
+export interface Lead {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  phone: string;
+  source: LeadSource;
+  stage: LeadStage;
+  ownerUserId: string;
+  treatmentInterest: string;
+  estValueCents: number;
+  lastTouchAt: string;
+  createdAt: string;
+  avatarColor: string;
+  notes: { at: string; body: string; by: string }[];
+}
+
+export interface Campaign {
+  id: string;
+  name: string;
+  channel: Channel;
+  segment: string;
+  status: "draft" | "scheduled" | "sending" | "sent";
+  audience: number;
+  sent: number;
+  delivered: number;
+  replied: number;
+  scheduledAt?: string;
+  message: string;
+}
+
+export interface AutomationStep {
+  kind: "trigger" | "wait" | "send" | "branch" | "create_task";
+  label: string;
+  detail: string;
+}
+
+export interface Automation {
+  id: string;
+  name: string;
+  description: string;
+  trigger: string;
+  channel: Channel;
+  enabled: boolean;
+  isSystem: boolean;
+  steps: AutomationStep[];
+  stats: { enrolled: number; completed: number; conversionPct: number };
+}
+
+export interface Review {
+  id: string;
+  patientName: string;
+  patientAvatarColor: string;
+  platform: "google" | "facebook";
+  rating: number;
+  body: string;
+  at: string;
+  responded: boolean;
+  suggestedResponse: string;
+}
+
+// ── Revenue & Operations ─────────────────────────────────────
+
+export interface ServiceCatalogItem {
+  id: string;
+  name: string;
+  category: string;
+  durationMinutes: number;
+  priceCents: number;
+  requiresRoom: boolean;
+  requiresGfe: boolean;
+  linkedProtocol?: string;
+}
+
+export interface ClinicPackage {
+  id: string;
+  name: string;
+  serviceName: string;
+  creditCount: number;
+  priceCents: number;
+  expiryDays: number;
+  activeBuyers: number;
+}
+
+export interface PatientPackage {
+  id: string;
+  patientId: string;
+  packageName: string;
+  creditsRemaining: number;
+  creditsTotal: number;
+  expiresAt: string;
+}
+
+export interface GiftCard {
+  id: string;
+  code: string;
+  initialCents: number;
+  balanceCents: number;
+  purchaserName: string;
+  issuedAt: string;
+  status: "active" | "redeemed" | "expired";
+}
+
+export type TaskStatus = "open" | "in_progress" | "done";
+export type TaskPriority = "low" | "normal" | "high";
+
+export interface Task {
+  id: string;
+  title: string;
+  description?: string;
+  assigneeUserId: string;
+  dueAt: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  linkedEntityType?: "patient" | "lead" | "order" | "conversation";
+  linkedEntityLabel?: string;
+  source: "human" | "ai_agent";
+}
+
+export type GfeStatus = "not_started" | "scheduled" | "completed" | "expired";
+
+export interface GfeExam {
+  id: string;
+  patientId: string;
+  status: GfeStatus;
+  providerUserId?: string;
+  completedAt?: string;
+  expiresAt?: string;
+  eligibleServices: string[];
+}

@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Calendar as CalIcon, Users as UsersIcon } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Calendar as CalIcon,
+  Users as UsersIcon,
+  Globe,
+  Sparkles,
+  Clock,
+} from "lucide-react";
 import { format, addDays, parseISO, startOfWeek, isSameDay } from "date-fns";
 import { appointments, appointmentTypes, getPatient, users } from "@/lib/mock-data";
 import { PageHeader } from "@/components/shell/page-header";
@@ -21,7 +30,7 @@ export function ScheduleView() {
     <div className="px-6 py-6 lg:px-8">
       <PageHeader
         title="Schedule"
-        description="Provider calendar with appointment types, SMS reminders, and online booking link."
+        description="Resource-aware calendar with appointment types, SMS reminders, and a self-service online booking page the AI Front Desk books into."
         actions={
           <>
             <Button variant="outline" size="sm" className="gap-1.5">
@@ -166,8 +175,95 @@ export function ScheduleView() {
         </div>
       </div>
 
-      {/* Legend / providers */}
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+      {/* Online booking preview */}
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-2">
+            <Globe className="size-3.5 text-muted-foreground" />
+            <span className="num text-[11.5px] text-muted-foreground">
+              vitalhw.com/book
+            </span>
+            <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[10.5px] font-medium text-primary">
+              <Sparkles className="size-3" /> Live online booking
+            </span>
+          </div>
+          <div className="p-4">
+            <div className="text-[14px] font-semibold">Book your visit</div>
+            <p className="text-[12px] text-muted-foreground">
+              Pick a service — we&apos;ll show real openings across providers and rooms.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {appointmentTypes
+                .filter((t) => t.onlineBookable)
+                .map((t, i) => (
+                  <span
+                    key={t.id}
+                    className={cn(
+                      "rounded-md border px-2 py-1 text-[11.5px] font-medium",
+                      i === 0
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-background text-foreground/80"
+                    )}
+                  >
+                    {t.name}
+                  </span>
+                ))}
+            </div>
+            <div className="mt-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              Earliest openings
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {["Tue 9:00a", "Tue 11:30a", "Wed 2:15p", "Thu 8:45a", "Fri 10:00a"].map(
+                (s, i) => (
+                  <span
+                    key={s}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11.5px]",
+                      i === 0
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background"
+                    )}
+                  >
+                    <Clock className="size-3" />
+                    {s}
+                  </span>
+                )
+              )}
+            </div>
+            <Button size="sm" className="mt-3.5">
+              Continue to confirm
+            </Button>
+            <p className="mt-2.5 flex items-center gap-1 text-[10.5px] text-muted-foreground">
+              <Sparkles className="size-3 text-primary" />
+              The AI Front Desk books this same calendar over phone, text, and chat.
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-border bg-card p-3">
+          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            <UsersIcon className="size-3" /> Providers
+          </div>
+          <div className="space-y-1.5">
+            {users
+              .filter((u) => u.role === "owner" || u.role === "provider")
+              .map((u) => (
+                <div key={u.id} className="flex items-center gap-2 text-[12.5px]">
+                  <Avatar className="size-6">
+                    <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px]">
+                      {u.initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="flex-1">{u.name}</span>
+                  <span className="text-muted-foreground">{u.title}</span>
+                </div>
+              ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Legend */}
+      <div className="mt-4 grid grid-cols-1 gap-4">
         <div className="rounded-lg border border-border bg-card p-3">
           <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             <CalIcon className="size-3" /> Appointment types
@@ -195,27 +291,6 @@ export function ScheduleView() {
                 <span className="num text-muted-foreground">· {t.durationMinutes}m</span>
               </span>
             ))}
-          </div>
-        </div>
-
-        <div className="rounded-lg border border-border bg-card p-3">
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            <UsersIcon className="size-3" /> Providers
-          </div>
-          <div className="space-y-1.5">
-            {users
-              .filter((u) => u.role === "owner" || u.role === "provider")
-              .map((u) => (
-                <div key={u.id} className="flex items-center gap-2 text-[12.5px]">
-                  <Avatar className="size-6">
-                    <AvatarFallback className="bg-emerald-100 text-emerald-700 text-[10px]">
-                      {u.initials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="flex-1">{u.name}</span>
-                  <span className="text-muted-foreground">{u.title}</span>
-                </div>
-              ))}
           </div>
         </div>
       </div>

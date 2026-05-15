@@ -5,16 +5,19 @@ import {
   Shield,
   Sparkles,
   ClipboardCheck,
-  Pill,
-  Activity,
-  BarChart3,
   Boxes,
-  ArrowUpRight,
   FlaskConical,
   Stethoscope,
-  Users,
   Lock,
   PlayCircle,
+  Headset,
+  NotebookPen,
+  Inbox,
+  Megaphone,
+  Phone,
+  Workflow,
+  CalendarCheck,
+  Wrench,
 } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 
@@ -24,7 +27,8 @@ export default function MarketingHome() {
       <Nav />
       <Hero />
       <SocialProof />
-      <FourWorkflows />
+      <FourPillars />
+      <AiSpotlight />
       <Cockpit />
       <Differentiators />
       <Compliance />
@@ -43,10 +47,15 @@ function Nav() {
           <Logo size="sm" />
         </Link>
         <nav className="hidden gap-1 md:flex">
-          {["Product", "Workflows", "Compliance", "Pricing"].map((l) => (
+          {[
+            ["Platform", "#pillars"],
+            ["AI", "#ai"],
+            ["Compliance", "#compliance"],
+            ["Pricing", "#pricing"],
+          ].map(([l, href]) => (
             <a
               key={l}
-              href={`#${l.toLowerCase()}`}
+              href={href}
               className="rounded-md px-3 py-1.5 text-[13.5px] text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               {l}
@@ -77,21 +86,22 @@ function Hero() {
     <section className="hero-gradient relative overflow-hidden">
       <div className="mx-auto max-w-6xl px-6 pt-16 pb-20 lg:pt-24 lg:pb-28">
         <div className="mx-auto max-w-3xl text-center">
-          {/* <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-[11.5px] font-medium text-primary">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/5 px-3 py-1 text-[11.5px] font-medium text-primary">
             <Sparkles className="size-3" />
-            Now in pilot with 12 clinics
-          </span> */}
+            The AI-native clinic operating system
+          </span>
           <h1 className="mt-5 text-[40px] font-semibold leading-[1.05] tracking-tight sm:text-[56px] lg:text-[64px]">
-            Run your peptide clinic
+            Run your clinic with an
             <br />
             <span className="bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-              without spreadsheets.
+              AI workforce.
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-[16px] leading-relaxed text-muted-foreground sm:text-[17px]">
-            Beacon Health is the protocol-first operating system for peptide clinics. Charting, refills,
-            pharmacy, inventory, labs, payments, and patient portal — in one HIPAA-ready system
-            built for cash-pay medicine.
+            Beacon Health answers every call, drafts every chart note, and keeps your
+            calendar full — on top of a protocol-first EMR built for peptide and
+            weight-loss medicine. The AI does the busywork; your team makes every
+            clinical call.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-2.5">
             <Link
@@ -107,12 +117,12 @@ function Hero() {
               <PlayCircle className="size-4" /> View patient portal
             </Link>
           </div>
-          <div className="mt-6 flex items-center justify-center gap-4 text-[11.5px] text-muted-foreground">
-            <span>SOC 2 Type I (in progress)</span>
-            <span>·</span>
-            <span>9 of 9 vendor BAAs signed</span>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
+            <span>AI front desk · 24/7</span>
             <span>·</span>
             <span>HIPAA-architected from day one</span>
+            <span>·</span>
+            <span>9 of 9 vendor BAAs signed</span>
           </div>
         </div>
 
@@ -125,11 +135,11 @@ function Hero() {
               <div className="size-2.5 rounded-full bg-amber-400/70" />
               <div className="size-2.5 rounded-full bg-emerald-400/70" />
               <div className="ml-3 num text-[11px] text-muted-foreground">
-                app.beacon.health/cockpit
+                app.beacon.health/ai/front-desk
               </div>
             </div>
             <div className="aspect-[16/9] bg-gradient-to-br from-emerald-50/40 via-background to-blue-50/40">
-              <CockpitMock />
+              <FrontDeskMock />
             </div>
           </div>
         </div>
@@ -138,46 +148,58 @@ function Hero() {
   );
 }
 
-function CockpitMock() {
+function FrontDeskMock() {
+  const lines: { who: "ai" | "caller"; text: string; tool?: string }[] = [
+    { who: "ai", text: "Thanks for calling Vital Health & Wellness — how can I help?" },
+    { who: "caller", text: "Hi, I'd like to start the tirzepatide weight-loss program." },
+    {
+      who: "ai",
+      text: "Wonderful — the first step is a quick consult. I have Thursday 2:30 PM open.",
+      tool: "check_availability",
+    },
+    { who: "caller", text: "Thursday works great." },
+  ];
   return (
     <div className="h-full p-6">
-      <div className="mb-4">
-        <div className="h-eyebrow mb-1">Protocol cockpit</div>
-        <div className="text-[16px] font-semibold">Who needs action today?</div>
+      <div className="mb-3 flex items-center gap-2">
+        <div className="grid size-8 place-items-center rounded-lg bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-200">
+          <Phone className="size-4" />
+        </div>
+        <div>
+          <div className="text-[13px] font-semibold">Rachel Foster</div>
+          <div className="num text-[10.5px] text-muted-foreground">Inbound · 0:41</div>
+        </div>
+        <span className="ml-auto inline-flex items-center gap-1 text-[10.5px] font-medium text-rose-600">
+          <span className="size-1.5 animate-pulse rounded-full bg-rose-500" /> Live
+        </span>
       </div>
-      <div className="grid grid-cols-5 gap-2">
-        {[
-          { label: "Labs overdue", count: 4, tone: "rose" },
-          { label: "Follow-up due", count: 1, tone: "amber" },
-          { label: "Payment due", count: 1, tone: "amber" },
-          { label: "Side-effect", count: 1, tone: "rose" },
-          { label: "Inventory low", count: 1, tone: "blue" },
-        ].map((s) => (
-          <div
-            key={s.label}
-            className="rounded-md border border-border bg-card px-3 py-2.5"
-          >
-            <div className="text-[9.5px] uppercase tracking-wider text-muted-foreground">{s.label}</div>
-            <div className="num text-[18px] font-semibold">{s.count}</div>
+      <div className="space-y-1.5">
+        {lines.map((l, i) => (
+          <div key={i}>
+            {l.tool && (
+              <div className="my-1 flex justify-center">
+                <span className="inline-flex items-center gap-1 rounded-full border border-primary/25 bg-primary/5 px-2 py-0.5 text-[9.5px] font-medium text-primary">
+                  <Wrench className="size-2.5" /> {l.tool}
+                </span>
+              </div>
+            )}
+            <div className={l.who === "ai" ? "flex justify-start" : "flex justify-end"}>
+              <div
+                className={`max-w-[78%] rounded-2xl px-3 py-1.5 text-[11.5px] leading-snug ${
+                  l.who === "ai"
+                    ? "rounded-tl-sm bg-muted text-foreground"
+                    : "rounded-tr-sm bg-primary text-primary-foreground"
+                }`}
+              >
+                {l.text}
+              </div>
+            </div>
           </div>
         ))}
       </div>
-      <div className="mt-4 overflow-hidden rounded-md border border-border bg-card">
-        {["Jessica Morgan · Semaglutide WM", "Sarah Kim · Semaglutide WM", "William Lee · Ipa/CJC", "James Wilson · Semaglutide WM"].map((row, i) => (
-          <div
-            key={row}
-            className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-border px-3 py-2 last:border-0 text-[12px]"
-          >
-            <div>{row}</div>
-            <span
-              className={`inline-flex h-5 items-center rounded-md px-1.5 text-[10.5px] font-medium ring-1 ring-inset ${
-                ["bg-rose-50 text-rose-700 ring-rose-200", "bg-amber-50 text-amber-800 ring-amber-200", "bg-rose-50 text-rose-700 ring-rose-200", "bg-blue-50 text-blue-700 ring-blue-200"][i]
-              }`}
-            >
-              {["Labs overdue", "Side-effect flag", "Labs overdue", "Inventory low"][i]}
-            </span>
-          </div>
-        ))}
+      <div className="mt-3 flex items-center gap-1.5 rounded-md border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 text-[11px] font-medium text-emerald-800">
+        <Check className="size-3.5" />
+        Resolved by AI · Consult booked Thu 2:30 PM · intake form texted
       </div>
     </div>
   );
@@ -188,7 +210,7 @@ function SocialProof() {
     <section className="border-y border-border bg-muted/20 py-7">
       <div className="mx-auto max-w-6xl px-6">
         <div className="text-center text-[11.5px] uppercase tracking-[0.12em] text-muted-foreground">
-          Built with input from 18 peptide clinics across 9 states
+          Built with input from 18 peptide &amp; weight-loss clinics across 9 states
         </div>
         <div className="mt-4 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-muted-foreground/70">
           {["VITAL HEALTH", "PEPTIDE WELLNESS", "LONGEVITY MD", "RESTORE CLINIC", "OPTIMAL RX", "AEGIS MEDICAL"].map(
@@ -204,63 +226,77 @@ function SocialProof() {
   );
 }
 
-function FourWorkflows() {
-  const workflows = [
+function FourPillars() {
+  const pillars = [
+    {
+      icon: Headset,
+      title: "AI",
+      desc: "An AI front desk that answers calls, texts, and chat 24/7. An AI scribe that drafts every note. An approvals queue that keeps a human on every decision.",
+      tone: "emerald",
+      points: ["AI front desk", "AI scribe", "Approvals queue"],
+    },
+    {
+      icon: Inbox,
+      title: "Communications",
+      desc: "One unified inbox for SMS, voice, email, web chat, and social. Every lead and patient conversation in a single thread, with consent tracked per channel.",
+      tone: "blue",
+      points: ["Unified inbox", "Cloud telephony", "Web & social"],
+    },
     {
       icon: ClipboardCheck,
-      title: "Run protocols",
-      desc: "Charting, templates, consents, dose titration, and refill gates — all from the same Protocol Cockpit.",
-      tone: "emerald",
-    },
-    {
-      icon: Pill,
-      title: "Control meds",
-      desc: "Compounding pharmacy packets via secure fax, lot-level inventory traceability, and patient-to-lot linkage.",
-      tone: "blue",
-    },
-    {
-      icon: Activity,
-      title: "Keep patients moving",
-      desc: "Patient portal with secure messaging, side-effect check-ins, lab review, and cash-pay billing.",
+      title: "EMR",
+      desc: "The protocol cockpit, charting, orders, compounding-pharmacy packets, lot-level inventory, labs, refill gates, and Good Faith Exams.",
       tone: "violet",
+      points: ["Protocol cockpit", "Pharmacy & inventory", "Refill gates"],
     },
     {
-      icon: BarChart3,
-      title: "See the business",
-      desc: "MRR, refills due, labs overdue, inventory aging, conversion, churn risk — in one owner dashboard.",
+      icon: Megaphone,
+      title: "Marketing & Revenue",
+      desc: "A lead pipeline, broadcast campaigns, multi-step automations, reviews, plus memberships, packages, and point-of-sale checkout.",
       tone: "amber",
+      points: ["Lead CRM", "Automations", "POS & packages"],
     },
   ];
 
   return (
-    <section id="workflows" className="py-20 lg:py-28">
+    <section id="pillars" className="py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="h-eyebrow">The four workflows</span>
+          <span className="h-eyebrow">One platform, four pillars</span>
           <h2 className="mt-2 text-[34px] font-semibold leading-tight tracking-tight sm:text-[40px]">
-            One system. Four workflows. <br />
-            <span className="text-muted-foreground">Zero spreadsheets.</span>
+            Everything your clinic runs on, <br />
+            <span className="text-muted-foreground">in one system.</span>
           </h2>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {workflows.map((w) => {
-            const Icon = w.icon;
+          {pillars.map((p) => {
+            const Icon = p.icon;
             const toneClass = {
               emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
               blue: "bg-blue-50 text-blue-700 ring-blue-200",
               violet: "bg-violet-50 text-violet-700 ring-violet-200",
               amber: "bg-amber-50 text-amber-800 ring-amber-200",
-            }[w.tone];
+            }[p.tone];
             return (
               <div
-                key={w.title}
+                key={p.title}
                 className="rounded-2xl border border-border bg-card p-6 transition-shadow hover:shadow-md"
               >
                 <div className={`grid size-11 place-items-center rounded-xl ring-1 ring-inset ${toneClass}`}>
                   <Icon className="size-5" />
                 </div>
-                <h3 className="mt-4 text-[18px] font-semibold">{w.title}</h3>
-                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{w.desc}</p>
+                <h3 className="mt-4 text-[18px] font-semibold">{p.title}</h3>
+                <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{p.desc}</p>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {p.points.map((pt) => (
+                    <span
+                      key={pt}
+                      className="rounded-md bg-muted px-2 py-0.5 text-[11.5px] font-medium text-muted-foreground"
+                    >
+                      {pt}
+                    </span>
+                  ))}
+                </div>
               </div>
             );
           })}
@@ -270,30 +306,90 @@ function FourWorkflows() {
   );
 }
 
+function AiSpotlight() {
+  return (
+    <section id="ai" className="border-y border-border bg-muted/20 py-20 lg:py-28">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="h-eyebrow">The AI workforce</span>
+          <h2 className="mt-2 text-[34px] font-semibold leading-tight tracking-tight sm:text-[40px]">
+            AI that does the work — <br />
+            <span className="text-muted-foreground">not just the talking.</span>
+          </h2>
+        </div>
+
+        <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {[
+            {
+              icon: Headset,
+              title: "AI Front Desk",
+              desc: "Answers every call, text, and web chat in seconds — 24/7. Books and reschedules appointments, answers FAQs from your playbook, captures after-hours leads, and warm-transfers clinical questions to staff.",
+            },
+            {
+              icon: NotebookPen,
+              title: "AI Scribe",
+              desc: "Listens to the visit with consent and drafts a structured SOAP note in about 30 seconds. Your provider reviews, edits, and signs — the note is never locked without a human.",
+            },
+            {
+              icon: Workflow,
+              title: "Lead Nurture & Copilot",
+              desc: "Follows up with every new lead within a minute, drafts replies in the inbox, and surfaces the next best action — so nothing slips between calls.",
+            },
+          ].map((c) => {
+            const Icon = c.icon;
+            return (
+              <div key={c.title} className="rounded-2xl border border-border bg-card p-6">
+                <div className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
+                  <Icon className="size-5" />
+                </div>
+                <h3 className="mt-4 text-[17px] font-semibold">{c.title}</h3>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted-foreground">
+                  {c.desc}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Doctrine */}
+        <div className="mx-auto mt-6 flex max-w-3xl items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 px-5 py-4">
+          <Shield className="mt-0.5 size-5 shrink-0 text-primary" />
+          <p className="text-[13.5px] leading-relaxed text-foreground/90">
+            <span className="font-semibold">AI you can trust by design.</span> Agents draft,
+            summarize, and prepare — they never approve refills, change dosing, sign orders, or
+            move money on their own. Every consequential action waits for a human in the
+            approvals queue.
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Cockpit() {
   return (
-    <section className="border-y border-border bg-muted/20 py-20 lg:py-28">
+    <section className="py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
-            <span className="h-eyebrow">Built around the cockpit</span>
+            <span className="h-eyebrow">The clinical core</span>
             <h2 className="mt-2 text-[34px] font-semibold leading-tight tracking-tight sm:text-[38px]">
               The screen no other EMR builds
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-              The Protocol Cockpit answers one question your providers ask every morning:{" "}
+              Under the AI layer is a real EMR. The Protocol Cockpit answers the question your
+              providers ask every morning:{" "}
               <em className="not-italic font-medium text-foreground">
                 Who needs action today, and what blocks them?
               </em>{" "}
-              Every feature — orders, refills, labs, payments, inventory — feeds this single
-              view.
+              Orders, refills, labs, payments, and inventory all feed this single view.
             </p>
             <ul className="mt-6 space-y-2.5 text-[14px]">
               {[
                 "All active patients × protocol in a single sortable table",
                 "Per-row blocker computed live: labs / payment / consent / inventory / side-effects",
                 "One-click refill approval — gate snapshot saved for the audit log",
-                "Filters by provider, blocker type, protocol category",
+                "AI scribe drafts the note; the cockpit shows what's still blocking",
               ].map((l) => (
                 <li key={l} className="flex items-start gap-2.5">
                   <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" />
@@ -319,12 +415,73 @@ function Cockpit() {
   );
 }
 
+function CockpitMock() {
+  return (
+    <div className="h-full p-6">
+      <div className="mb-4">
+        <div className="h-eyebrow mb-1">Protocol cockpit</div>
+        <div className="text-[16px] font-semibold">Who needs action today?</div>
+      </div>
+      <div className="grid grid-cols-5 gap-2">
+        {[
+          { label: "Labs overdue", count: 4 },
+          { label: "Follow-up due", count: 1 },
+          { label: "Payment due", count: 1 },
+          { label: "Side-effect", count: 1 },
+          { label: "Inventory low", count: 1 },
+        ].map((s) => (
+          <div key={s.label} className="rounded-md border border-border bg-card px-3 py-2.5">
+            <div className="text-[9.5px] uppercase tracking-wider text-muted-foreground">
+              {s.label}
+            </div>
+            <div className="num text-[18px] font-semibold">{s.count}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 overflow-hidden rounded-md border border-border bg-card">
+        {["Jessica Morgan · Semaglutide WM", "Sarah Kim · Semaglutide WM", "William Lee · Ipa/CJC", "James Wilson · Semaglutide WM"].map(
+          (row, i) => (
+            <div
+              key={row}
+              className="grid grid-cols-[1fr_auto] items-center gap-3 border-b border-border px-3 py-2 last:border-0 text-[12px]"
+            >
+              <div>{row}</div>
+              <span
+                className={`inline-flex h-5 items-center rounded-md px-1.5 text-[10.5px] font-medium ring-1 ring-inset ${
+                  ["bg-rose-50 text-rose-700 ring-rose-200", "bg-amber-50 text-amber-800 ring-amber-200", "bg-rose-50 text-rose-700 ring-rose-200", "bg-blue-50 text-blue-700 ring-blue-200"][i]
+                }`}
+              >
+                {["Labs overdue", "Side-effect flag", "Labs overdue", "Inventory low"][i]}
+              </span>
+            </div>
+          )
+        )}
+      </div>
+    </div>
+  );
+}
+
 function Differentiators() {
   const items = [
     {
+      icon: Headset,
+      title: "AI front desk, 24/7",
+      desc: "Voice and text agent that books, reschedules, answers FAQs, and captures after-hours leads — with sub-3-second pickup.",
+    },
+    {
+      icon: NotebookPen,
+      title: "Ambient AI scribe",
+      desc: "Visits become structured SOAP drafts in seconds. The provider always reviews and signs — nothing locks without a human.",
+    },
+    {
       icon: FlaskConical,
       title: "Compounding pharmacy workflow",
-      desc: "Structured pharmacy packets with secure fax via Sfax, lot/expiry capture on receive, and full patient-to-lot traceability for recalls.",
+      desc: "Structured pharmacy packets with secure fax via Sfax, lot/expiry capture on receive, and full patient-to-lot traceability.",
+    },
+    {
+      icon: ClipboardCheck,
+      title: "Refill gate engine",
+      desc: "Define gates per protocol — labs, follow-ups, check-ins, payments, inventory. Patients see what to fix before requesting.",
     },
     {
       icon: Boxes,
@@ -332,38 +489,23 @@ function Differentiators() {
       desc: "Every vial in, every dose out — tied to a patient and a date. Recall any lot in under 30 seconds.",
     },
     {
-      icon: ClipboardCheck,
-      title: "Refill gate engine",
-      desc: "Define gates per protocol — labs, follow-ups, side-effect check-ins, payments, inventory. Patients see what to fix before requesting.",
-    },
-    {
-      icon: Users,
-      title: "Cash-pay first",
-      desc: "Subscriptions, packages, payment links, text-to-pay — built on Stripe. No insurance complexity.",
-    },
-    {
       icon: Stethoscope,
       title: "Peptide-specific protocols",
-      desc: "Pre-built templates for semaglutide, tirzepatide, sermorelin, BPC-157/TB-500, NAD+, and Ipa/CJC. Configurable per clinic.",
-    },
-    {
-      icon: Activity,
-      title: "Side-effect monitoring",
-      desc: "Recurring check-ins per protocol cadence. Severe responses auto-flag for staff review.",
+      desc: "Pre-built templates for semaglutide, tirzepatide, sermorelin, BPC-157/TB-500, NAD+, and Ipa/CJC — configurable per clinic.",
     },
   ];
   return (
-    <section id="product" className="py-20 lg:py-28">
+    <section id="product" className="border-y border-border bg-muted/20 py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
           <span className="h-eyebrow">Why Beacon Health</span>
           <h2 className="mt-2 text-[34px] font-semibold leading-tight tracking-tight sm:text-[40px]">
-            Built for protocol-based medicine
+            AI-native, and protocol-deep
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-            Existing EMRs were built for fee-for-service primary care or aesthetic injectables.
-            Beacon Health is built for the way you actually practice: protocols, gates, refills, labs,
-            compounding partners.
+            Generic EMRs bolt AI onto fee-for-service primary care. Communications platforms bolt
+            a thin EMR onto a phone system. Beacon Health is built AI-first <em className="not-italic font-medium text-foreground">and</em>{" "}
+            protocol-first — for the way peptide and weight-loss clinics actually practice.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -391,16 +533,16 @@ function Differentiators() {
 function Compliance() {
   const items = [
     "AWS BAA — all PHI on HIPAA-eligible services",
-    "WorkOS Enterprise — SSO, MFA, audit logs, SAML",
+    "AI doctrine — agents draft; people approve every refill, order & payment",
     "Postgres Row-Level Security — DB-level tenant isolation",
-    "Append-only audit log, 6-year retention with Object Lock",
+    "Append-only audit log of every human and AI action",
     "Encryption at rest (KMS) and in transit (TLS 1.2+)",
+    "Call recording & transcripts stored in your own encrypted S3",
     "PHI scrubbing in error monitoring and product analytics",
-    "Patient rights — access, amend, restrict, export",
     "SOC 2 Type I in progress (Vanta) · Type II target Q4 2026",
   ];
   return (
-    <section id="compliance" className="border-y border-border bg-muted/20 py-20 lg:py-28">
+    <section id="compliance" className="py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-2">
           <div>
@@ -409,9 +551,9 @@ function Compliance() {
               HIPAA architected on day one
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-              Security is not a feature you can bolt on. Beacon Health was built with HIPAA, the
-              Security Rule, and SOC 2 controls in the foundational architecture. Every PHI
-              vendor has a signed BAA before going to production.
+              Security is not a feature you bolt on — and neither is responsible AI. Beacon Health
+              was built with HIPAA, the Security Rule, and a strict AI doctrine in the foundational
+              architecture. Every PHI vendor has a signed BAA before production.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-wider text-muted-foreground">
               <span className="inline-flex items-center gap-1.5 rounded border border-border bg-card px-2 py-1">
@@ -449,21 +591,26 @@ function Pricing() {
   const tiers = [
     {
       name: "Solo Practice",
-      price: "$199",
+      price: "$299",
       desc: "For 1 provider getting started",
-      includes: ["1 provider seat", "Up to 50 patients", "Cockpit + portal", "Cash-pay billing", "Manual labs"],
+      includes: [
+        "1 provider seat",
+        "Protocol cockpit + patient portal",
+        "Unified inbox + AI scribe",
+        "Cash-pay billing",
+      ],
     },
     {
       name: "Growth Clinic",
-      price: "$499",
+      price: "$699",
       desc: "For multi-provider clinics scaling protocols",
       includes: [
         "Up to 5 providers",
-        "Unlimited patients",
-        "Pharmacy fax workflow",
-        "Lot traceability",
+        "AI Front Desk — voice, text & chat",
+        "Marketing automations + lead CRM",
+        "Pharmacy fax + lot traceability",
+        "Reviews, packages & POS",
         "Owner dashboard",
-        "Inngest jobs + reminders",
       ],
       featured: true,
     },
@@ -471,12 +618,18 @@ function Pricing() {
       name: "Enterprise",
       price: "Custom",
       desc: "Multi-location chains and franchises",
-      includes: ["Unlimited providers", "SSO/SAML via WorkOS", "Dedicated CSM", "SOC 2 evidence sharing", "Custom integrations"],
+      includes: [
+        "Unlimited providers",
+        "SSO/SAML via WorkOS",
+        "Custom AI playbooks & voice",
+        "Dedicated CSM",
+        "SOC 2 evidence sharing",
+      ],
     },
   ];
 
   return (
-    <section id="pricing" className="py-20 lg:py-28">
+    <section id="pricing" className="border-y border-border bg-muted/20 py-20 lg:py-28">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-2xl text-center">
           <span className="h-eyebrow">Pricing</span>
@@ -484,7 +637,8 @@ function Pricing() {
             Predictable, per-clinic pricing
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-            No per-patient charges. No per-message charges. Start with what you need and grow.
+            No per-patient charges. No per-message charges. The AI workforce is included — start
+            with what you need and grow.
           </p>
         </div>
         <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -542,8 +696,8 @@ function Cta() {
           See it run on a real clinic.
         </h2>
         <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-          The demo is wired with a realistic clinic — 25 patients, 25 active protocols, 8 refill
-          requests, 5 pharmacies, and a year of historical data.
+          The demo is wired with a realistic clinic — an AI front desk handling live calls, a
+          unified inbox, a lead pipeline, and a year of protocol, pharmacy, and billing data.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2.5">
           <Link
@@ -553,10 +707,10 @@ function Cta() {
             Open the demo <ArrowRight className="size-4" />
           </Link>
           <Link
-            href="/portal"
+            href="/ai/front-desk"
             className="inline-flex items-center gap-2 rounded-md border border-border bg-background px-5 py-2.5 text-[14px] font-medium hover:bg-muted"
           >
-            See the patient portal
+            <CalendarCheck className="size-4" /> Watch the AI front desk
           </Link>
         </div>
       </div>
@@ -570,7 +724,7 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 text-[12px] text-muted-foreground">
         <div className="flex items-center gap-2">
           <LogoMark size={20} />
-          <span>Beacon Health · The peptide-clinic OS</span>
+          <span>Beacon Health · The AI-native clinic OS</span>
         </div>
         <div className="flex flex-wrap gap-4">
           <a href="#" className="hover:text-foreground">
