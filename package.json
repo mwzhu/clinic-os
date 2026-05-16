@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "spike:ai-receptionist": "node spikes/ai-receptionist-m0/proof/bridge-proof.mjs",
+    "voice:dev": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types apps/voice/server.mts",
+    "voice:mock-proof": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-strip-types apps/voice/test/mock-harness-proof.mts"
   },
   "dependencies": {
     "@base-ui/react": "^1.4.1",
